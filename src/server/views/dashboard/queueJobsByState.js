@@ -1,8 +1,8 @@
 const _ = require('lodash');
 const {
   BEE_STATES,
-  BULL_STATES,
   BULLMQ_STATES,
+  getStats,
 } = require('../helpers/queueHelpers');
 const JobHelpers = require('../helpers/jobHelpers');
 
@@ -10,16 +10,13 @@ function getStates(queue) {
   if (queue.IS_BEE) {
     return BEE_STATES;
   }
-  if (queue.IS_BULLMQ) {
-    return BULLMQ_STATES;
-  }
-  return BULL_STATES;
+  return BULLMQ_STATES;
 }
 /**
  * Determines if the requested job state lookup is valid.
  *
  * @param {String} state
- * @param {Object} queue Queue that contains which queue package is used (bee, bull or bullmq)
+ * @param {Object} queue Queue that contains which queue package is used (bee or bullmq)
  *
  * @return {Boolean}
  */
@@ -43,7 +40,7 @@ async function handler(req, res) {
 async function _json(req, res) {
   const {queueName, queueHost, state} = req.params;
   const {Queues} = req.app.locals;
-  const queue = await Queues.get(queueName, queueHost);
+  const queue = await Queues.getReader(queueName, queueHost);
   if (!queue) return res.status(404).json({message: 'Queue not found'});
 
   if (!isValidState(state, queue))
@@ -78,7 +75,7 @@ async function _json(req, res) {
 async function _html(req, res) {
   const {queueName, queueHost, state} = req.params;
   const {Queues, Flows} = req.app.locals;
-  const queue = await Queues.get(queueName, queueHost);
+  const queue = await Queues.getReader(queueName, queueHost);
   const basePath = req.baseUrl;
 
   if (!queue)
@@ -122,7 +119,7 @@ async function _html(req, res) {
     // Filter out Bee jobs that have already been removed by the time the promise resolves
     jobs = jobs.filter((job) => job);
   } else {
-    const stateTypes = state === 'waiting' ? ['wait', 'paused'] : state;
+    const stateTypes = state === 'waiting' ? 'wait' : state;
     jobs = await queue.getJobs(stateTypes, startId, endId, order === 'asc');
   }
 
@@ -138,7 +135,8 @@ async function _html(req, res) {
       jobs[i].showRetryButton = !queue.IS_BEE || jobState === 'failed';
       jobs[i].retryButtonText = jobState === 'failed' ? 'Retry' : 'Trigger';
       jobs[i].showPromoteButton = !queue.IS_BEE && jobState === 'delayed';
-      jobs[i].showDeleteRepeatableButton = !queue.IS_BEE && jobs[i].opts.repeat;
+      jobs[i].showDeleteRepeatableButton =
+        !queue.IS_BEE && !!jobs[i].repeatJobKey;
       jobs[i].parent = JobHelpers.getKeyProperties(jobs[i].parentKey);
     }
   }
@@ -153,11 +151,6 @@ async function _html(req, res) {
     state === 'failed' ||
     (state === 'delayed' && queue.IS_BEE)
   );
-  const disableClean = !(
-    state === 'failed' ||
-    state === 'completed' ||
-    !queue.IS_BULL
-  );
 
   return res.render('dashboard/templates/queueJobsByState', {
     basePath,
@@ -169,7 +162,6 @@ async function _html(req, res) {
     disablePagination:
       queue.IS_BEE && (state === 'succeeded' || state === 'failed'),
     disableOrdering: queue.IS_BEE,
-    disableClean,
     disablePromote,
     disableRetry,
     currentPage: page,

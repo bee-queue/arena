@@ -31,7 +31,7 @@ Arena({
   // All queue libraries used must be explicitly imported and included.
   Bee,
 
-  // Provide a `Bull` option when using bull, similar to the `Bee` option above.
+  // Provide a `BullMQ` option when using bullmq, similar to the `Bee` option above.
 
   queues: [
     {
@@ -41,10 +41,10 @@ Arena({
       // User-readable display name for the host. Required.
       hostId: 'Queue Server 1',
 
-      // Queue type (Bull or Bee - default Bull).
+      // Queue type (bee or bullmq).
       type: 'bee',
 
-      // Queue key prefix. Defaults to "bq" for Bee and "bull" for Bull.
+      // Queue key prefix. Defaults to "bq" for Bee and "bull" for BullMQ.
       prefix: 'foo',
     },
   ],
@@ -96,10 +96,10 @@ You can also provide a `url` field instead of `host`, `port`, `db` and `password
 
 #### 3. Redis client options
 
-Arena is compatible with both Bee and Bull.
+Arena is compatible with both Bee and BullMQ.
 If you need to pass some specific configuration options directly to the redis client library your queue uses, you can also do so.
 
-Bee uses node [redis](https://www.npmjs.com/package/redis) client, Bull uses [ioredis](https://www.npmjs.com/package/ioredis) client.
+Bee uses node [redis](https://www.npmjs.com/package/redis) client, BullMQ uses [ioredis](https://www.npmjs.com/package/ioredis) client.
 These clients expect different configurations options.
 
 ```js
@@ -110,7 +110,34 @@ These clients expect different configurations options.
 
 For Bee, the `redis` key will be directly passed to [`redis.createClient`](https://github.com/NodeRedis/node_redis#rediscreateclient), as explained [here](https://github.com/bee-queue/bee-queue#settings).
 
-For Bull, the `redis` key will be directly passed to [`ioredis`](https://github.com/luin/ioredis/blob/master/API.md#new_Redis_new), as explained [here](https://github.com/OptimalBits/bull/blob/master/REFERENCE.md#queue). To use this to connect to a Sentinel cluster, see [here](https://github.com/luin/ioredis/blob/master/README.md#sentinel).
+For BullMQ, the `redis` key will be passed as the queue `connection` to [`ioredis`](https://github.com/luin/ioredis/blob/master/API.md#new_Redis_new), as explained [here](https://docs.bullmq.io/guide/connections). To use this to connect to a Sentinel cluster, see [here](https://github.com/luin/ioredis/blob/master/README.md#sentinel).
+
+#### 4. Read replica (optional)
+
+By default, Arena uses a single Redis connection for both reads and writes. To offload read-only operations, add an optional `readReplica` key to a queue object. It accepts the same connection options as the principal connection (`host`/`port`/`password`/`db`/`tls`, a `url`, or `redis` client options). The `prefix` and `type` are shared with the principal connection.
+
+```js
+{
+  name: 'name_of_my_queue',
+  hostId: 'Queue Server 1',
+  type: 'bullmq',
+  redis: {host: 'primary.example.com', port: 6379},
+
+  // Optional. Used only for read operations.
+  readReplica: {
+    redis: {host: 'replica.example.com', port: 6379},
+  },
+}
+```
+
+When `readReplica` is provided, Arena creates a separate queue instance bound to the replica:
+
+- It is used only by read-only views: queue details, the jobs-by-state list (and its JSON dump) and job details.
+- Every action that modifies data (add, retry, promote, remove, clean, pause/resume, update meta, and so on) keeps using the principal connection.
+- The jobs-by-state page shows the Redis statistics of both the principal connection and the read replica. Nothing extra is shown when no replica is configured.
+- For BullMQ, the replica queue is created with `skipMetasUpdate: true`, so a read-only replica doesn't reject its initialization.
+
+Because of replication lag, a job that was just added or changed may take a moment to show up in those views.
 
 #### Custom configuration file
 
@@ -148,7 +175,7 @@ const express = require('express');
 const router = express.Router();
 
 const arena = Arena({
-  // Include a reference to the bee-queue or bull libraries, depending on the library being used.
+  // Include a reference to the bee-queue or bullmq libraries, depending on the library being used.
 
   queues: [
     {
@@ -176,53 +203,6 @@ router.use('/', arena);
 - `activeHostId` - `hostId` of the host to show expanded on the queues overview page; all other hosts start collapsed. Can also be set in `config`. (default: none, every host starts collapsed)
 - `customCssPath` - an URL to an external stylesheet (default: null)
 
-##### Example config (for bull)
-
-```js
-import Arena from 'bull-arena';
-import Bull from 'bull';
-
-const arenaConfig = Arena({
-  Bull,
-  queues: [
-    {
-      type: 'bull',
-
-      // Name of the bull queue, this name must match up exactly with what you've defined in bull.
-      name: "Notification_Emailer",
-
-      // Hostname or queue prefix, you can put whatever you want.
-      hostId: "MyAwesomeQueues",
-
-      // Redis auth.
-      redis: {
-        port: /* Your redis port */,
-        host: /* Your redis host domain*/,
-        password: /* Your redis password */,
-      },
-    },
-  ],
-
-  // Optionally include your own stylesheet
-  customCssPath: 'https://example.com/custom-arena-styles.css',
-
-  // Optionally include your own script
-  customJsPath: 'https://example.com/custom-arena-js.js',
-},
-{
-  // Make the arena dashboard become available at {my-site.com}/arena.
-  basePath: '/arena',
-
-  // Let express handle the listening.
-  disableListen: true,
-});
-
-// Make arena's resources (js/css deps) available at the base app route
-app.use('/', arenaConfig);
-```
-
-(Credit to [tim-soft](https://github.com/tim-soft) for the example config.)
-
 ##### Example config (for bullmq)
 
 ```js
@@ -242,11 +222,23 @@ const arenaConfig = Arena({
       // Hostname or queue prefix, you can put whatever you want.
       hostId: "worker",
 
+      // Optional. Restricts the "Add Job" form to these job names (see "Restricting job names").
+      jobNames: ["email", "report"],
+
       // Redis auth.
       redis: {
         port: /* Your redis port */,
         host: /* Your redis host domain*/,
         password: /* Your redis password */,
+      },
+
+      // Optional. Redis connection used only for read operations (see "Read replica").
+      readReplica: {
+        redis: {
+          port: /* Your replica port */,
+          host: /* Your replica host domain*/,
+          password: /* Your replica password */,
+        },
       },
     },
   ],
@@ -290,11 +282,32 @@ app.use('/', arenaConfig);
 
 ### Bee Queue support
 
-Arena is dual-compatible with Bull 3.x and Bee-Queue 1.x. To add a Bee queue to the Arena dashboard, include the `type: 'bee'` property with an individual queue's configuration object.
+Arena is compatible with BullMQ and Bee-Queue 1.x. To add a Bee queue to the Arena dashboard, include the `type: 'bee'` property with an individual queue's configuration object.
 
 ### BullMQ Queue support
 
 Arena has added preliminary support for BullMQ post 3.4.x version. To add a BullMQ queue to the Arena dashboard, include the `type: 'bullmq'` property with an individual queue's configuration object.
+
+#### Job schedulers
+
+BullMQ job schedulers (`queue.upsertJobScheduler`) are not a job state or type, so they don't appear under "Job Types". When a BullMQ queue has schedulers, its page shows a "Job Schedulers" card listing each scheduler's name, schedule (cron pattern or interval), timezone, next run and run count, with a button to remove it. The card shows the first 20 schedulers. The next job of each scheduler is a normal delayed job, so it also appears under "Delayed".
+
+Scheduler names are not added to the `jobNames` list below; list them there if you want to be able to create jobs with those names by hand.
+
+#### Restricting job names
+
+By default the "Add Job" form on a queue's page takes a free-text job name. To limit it to a known set of names, add an optional `jobNames` array to the queue's configuration:
+
+```js
+{
+  type: 'bullmq',
+  name: 'testQueue',
+  hostId: 'worker',
+  jobNames: ['email', 'report'],
+}
+```
+
+When `jobNames` is a non-empty array, the job name field becomes a filterable list: start typing to narrow the available names, then pick one. Creating a job with any other name is rejected, both in the dashboard and by the API (HTTP 400). When `jobNames` is omitted or empty, the field stays free text.
 
 ### Docker image
 

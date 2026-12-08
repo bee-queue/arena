@@ -16,7 +16,7 @@
 
 {{#if queueIsBullMQ}}
 {{#if hasRateLimitTtl}}
-<button class="btn btn-xs btn-default js-remove-rate-limit-key" style="margin-bottom: 12px;" data-queue-host="{{ queueHost }}"
+<button class="btn btn-xs btn-secondary js-remove-rate-limit-key" style="margin-bottom: 12px;" data-queue-host="{{ queueHost }}"
   data-queue-name="{{ queueName }}">
   Remove Rate Limit Key
 </button>
@@ -25,43 +25,56 @@
 
 <div class="row">
   <div class="col-sm-6">
-    <div class="panel panel-default">
-      <div class="panel-heading">
-        <div class="js-toggle-add-job-editor btn btn-default btn-xs pull-right">Add Job</div>
-        <h4 class="panel-title">Job Types</h4>
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="card-title mb-0">Job Types</h4>
+        <div class="js-toggle-add-job-editor btn btn-secondary btn-xs">Add Job</div>
       </div>
-      <div class="panel-body">
-        <div class="jsoneditorx form-group hide overflow-hidden">
+      <div class="card-body">
+        <div class="jsoneditorx mb-3 d-none overflow-hidden">
           {{#unless queueIsBee}}
-          <div class="panel with-nav-tabs panel-primary">
-            <ul class="nav nav-tabs nav-justified">
-              <li class="active"><a href="#tab1primary" data-toggle="tab">Payload</a></li>
-              <li><a class="text-white" href="#tab2primary" data-toggle="tab">Options</a></li>
-            </ul>
-            <div class="panel-body">
+          <div class="card border-primary">
+            <div class="card-header bg-primary">
+              <ul class="nav nav-tabs card-header-tabs">
+                <li class="nav-item"><a class="nav-link active" href="#tab1primary" data-bs-toggle="tab">Payload</a></li>
+                <li class="nav-item"><a class="nav-link" href="#tab2primary" data-bs-toggle="tab">Options</a></li>
+              </ul>
+            </div>
+            <div class="card-body">
               <div class="tab-content">
-                <div class="tab-pane fade in active" id="tab1primary">
+                <div class="tab-pane fade show active" id="tab1primary">
           {{/unless}}
-                  <div class="jsoneditorx hide" id="jsoneditor" style="height:300px;"></div>
+                  <div class="jsoneditorx d-none" id="jsoneditor" style="height:300px;"></div>
           {{#unless queueIsBee}}
                 </div>
                 <div class="tab-pane fade" id="tab2primary">
-                  <div class="jsoneditorx hide" id="jsoneditoropts" style="height:300px;"></div>
+                  <div class="jsoneditorx d-none" id="jsoneditoropts" style="height:300px;"></div>
                 </div>
               </div>
             </div>
           </div>
           {{/unless}}
           <br />
-          <div class="form-inline pull-right">
+          <div class="d-flex justify-content-end align-items-center gap-2 flex-wrap">
             {{#unless queueIsBee}}
-            <input type="text" class="js-add-job-name form-control input-sm" style="margin-right: 10px;"
+            {{#if jobNames}}
+            <input type="text" class="js-add-job-name js-add-job-name-select form-control form-control-sm"
+              style="margin-right: 10px;" list="job-names-list" autocomplete="off"
+              placeholder="Type to filter and select a job name">
+            <datalist id="job-names-list">
+              {{#each jobNames}}
+              <option value="{{ this }}"></option>
+              {{/each}}
+            </datalist>
+            {{else}}
+            <input type="text" class="js-add-job-name form-control form-control-sm" style="margin-right: 10px;"
               {{#if queueIsBullMQ}}
               placeholder="Job name"
               {{else}}
               placeholder="Job name (optional)"
               {{/if}}
             >
+            {{/if}}
             {{/unless}}
             <div class="js-add-job btn btn-primary btn-sm">Create</div>
           </div>
@@ -69,7 +82,7 @@
         <ul class="list-group">
           {{#each jobCounts}}
           <li class="list-group-item">
-            <span class="badge">{{ this }}</span>
+            <span class="badge rounded-pill bg-secondary">{{ this }}</span>
             <a href="{{ ../basePath }}/{{ encodeURI ../queueHost }}/{{ encodeURI ../queueName }}/{{ @key }}">
               <span class="text-capitalize">{{ @key }}</span>
             </a>
@@ -80,11 +93,11 @@
     </div>
   </div>
   <div class="col-sm-6">
-    <div class="panel panel-default">
-      <div class="panel-heading">
-        <h4 class="panel-title">Redis Statistics</h4>
+    <div class="card mb-3">
+      <div class="card-header">
+        <h4 class="card-title mb-0">{{#if hasReadReplica}}Primary Redis Statistics{{else}}Redis Statistics{{/if}}</h4>
       </div>
-      <div class="panel-body">
+      <div class="card-body">
         <table class="table">
           {{#each stats}}
           <tr>
@@ -95,18 +108,35 @@
         </table>
       </div>
     </div>
-    {{#if globalConfig}}
-    <div class="panel panel-default">
-      <div class="panel-heading">
-        <div class="js-toggle-update-queue-meta btn btn-default btn-xs pull-right">Update</div>
-        <h4 class="panel-title">Global Configuration</h4>
+    {{#if hasReadReplica}}
+    <div class="card mb-3">
+      <div class="card-header">
+        <h4 class="card-title mb-0">Read Replica Redis Statistics</h4>
       </div>
-      <div class="panel-body">
-        <div class="meta-config-editor panel-body hide overflow-hidden">
-          <div class="form-group row">
+      <div class="card-body">
+        <table class="table">
+          {{#each replicaStats}}
+          <tr>
+            <th>{{ @key }}</th>
+            <th>{{ this }}</th>
+          </tr>
+          {{/each}}
+        </table>
+      </div>
+    </div>
+    {{/if}}
+    {{#if globalConfig}}
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="card-title mb-0">Global Configuration</h4>
+        <div class="js-toggle-update-queue-meta btn btn-secondary btn-xs">Update</div>
+      </div>
+      <div class="card-body">
+        <div class="meta-config-editor card-body d-none overflow-hidden">
+          <div class="mb-3 row">
             <label for="queue-concurrency-input-search" class="col-sm-8 col-form-label">Concurrency</label>
             <div class="col-sm-4">
-              <input type="number" class="js-update-meta-concurrency form-control input-sm" style="margin-right: 10px;"
+              <input type="number" class="js-update-meta-concurrency form-control form-control-sm" style="margin-right: 10px;"
                 {{#if (isNumber globalConfig.concurrency)}}
                 value={{ globalConfig.concurrency }}
                 {{/if}}
@@ -114,10 +144,10 @@
               >
             </div>
           </div>
-          <div class="form-group row">
+          <div class="mb-3 row">
             <label for="queue-rl-max-input-search" class="col-sm-8 col-form-label">Rate Limit Max</label>
             <div class="col-sm-4">
-              <input type="number" class="js-update-meta-rl-max form-control input-sm" style="margin-right: 10px;"
+              <input type="number" class="js-update-meta-rl-max form-control form-control-sm" style="margin-right: 10px;"
                 {{#if (isNumber globalConfig.max)}}
                 value={{ globalConfig.max }}
                 {{/if}}
@@ -125,10 +155,10 @@
               >
             </div>
           </div>
-          <div class="form-group row">
+          <div class="mb-3 row">
             <label for="queue-rl-duration-input-search" class="col-sm-8 col-form-label">Rate Limit Duration</label>
             <div class="col-sm-4">
-              <input type="number" class="js-update-meta-rl-duration form-control input-sm" style="margin-right: 10px;"
+              <input type="number" class="js-update-meta-rl-duration form-control form-control-sm" style="margin-right: 10px;"
                 {{#if (isNumber globalConfig.duration)}}
                 value={{ globalConfig.duration }}
                 {{/if}}
@@ -151,22 +181,90 @@
       </div>
     </div>
     {{/if}}
+    {{#if jobSchedulers.length}}
+    <div class="card mb-3">
+      <div class="card-header">
+        <h4 class="card-title mb-0">Job Schedulers <span class="badge rounded-pill bg-secondary">{{ jobSchedulersCount }}</span></h4>
+      </div>
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Schedule</th>
+              <th>Next run</th>
+              <th>Runs</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each jobSchedulers}}
+            <tr>
+              <td>{{ this.name }}</td>
+              <td>{{ this.schedule }}{{#if this.tz}} <small class="text-muted">({{ this.tz }})</small>{{/if}}</td>
+              <td>{{#if (isNumber this.next)}}{{moment this.next "llll"}}{{/if}}</td>
+              <td>{{#if this.iterationCount}}{{ this.iterationCount }}{{else}}0{{/if}}{{#if this.limit}} / {{ this.limit }}{{/if}}</td>
+              <td class="text-end">
+                <button type="button" class="js-remove-job-scheduler btn btn-xs btn-danger"
+                  data-scheduler-id="{{ this.id }}">Remove</button>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{#if jobSchedulersTruncated}}
+        <p class="text-muted mb-0">Showing the first {{ jobSchedulers.length }} of {{ jobSchedulersCount }} schedulers.</p>
+        {{/if}}
+      </div>
+    </div>
+    {{/if}}
   </div>
 </div>
 
 {{#contentFor 'sidebar'}}
-<li><a href="{{ basePath }}/">Queues Overview</a></li>
-<li class="active"><a href="#">Queue <code>{{ queueHost }}/{{ queueName }}</code></a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/">Queues Overview</a></li>
+<li class="nav-item"><a class="nav-link active" href="#">Queue <code>{{ queueHost }}/{{ queueName }}</code></a></li>
 {{#if hasFlows}}
-<li><a href="{{ basePath }}/flows/">Flows Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/flows/">Flows Overview</a></li>
 {{/if}}
 {{/contentFor}}
 
 {{#contentFor 'script'}}
+document.querySelectorAll('.js-remove-job-scheduler').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var id = btn.getAttribute('data-scheduler-id');
+    if (!window.confirm('Remove job scheduler "' + id + '" from queue "{{ queueHost }}/{{ queueName }}"?')) return;
+    btn.disabled = true;
+    fetch(document.getElementById('basePath').value + '/api/queue/' + encodeURIComponent("{{ queueHost }}") + '/' + encodeURIComponent("{{ queueName }}") + '/job-scheduler/' + encodeURIComponent(id), { method: 'DELETE' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Request failed with status ' + res.status);
+        window.location.reload();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        window.alert('Failed to remove job scheduler, check console for error.');
+        console.error(err);
+      });
+  });
+});
 window.jsonEditor = new JSONEditor(document.getElementById('jsoneditor'), { modes: ['code','tree','text'] });
 if(document.getElementById('jsoneditoropts')) window.jsonEditorOpts = new JSONEditor(document.getElementById('jsoneditoropts'), { modes: ['code','tree','text'] });
 window.arenaInitialPayload = {
 queueHost: "{{ queueHost }}",
 queueName: "{{ queueName }}"
 };
+{{#if jobNames}}
+// Only allow creating jobs whose name is one of the configured job names.
+window.arenaJobNames = {{{json jobNames}}};
+document.addEventListener('click', function (e) {
+  if (!e.target.closest || !e.target.closest('.js-add-job')) return;
+  var input = document.querySelector('.js-add-job-name-select');
+  if (input && window.arenaJobNames.indexOf(input.value) === -1) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    window.alert('Please select one of the available job names.');
+    input.focus();
+  }
+}, true);
+{{/if}}
 {{/contentFor}}

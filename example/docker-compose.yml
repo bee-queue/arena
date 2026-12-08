@@ -5,3 +5,14 @@ services:
     container_name: cache-arena
     ports:
       - 6379:6379
+
+  # Read-only replica of the redis service above. Used by the
+  # bullmq_read_replica.js example to test the `readReplica` option.
+  redis-replica:
+    image: redis:7-alpine
+    container_name: cache-arena-replica
+    command: redis-server --port 6380 --replicaof redis 6379
+    depends_on:
+      - redis
+    ports:
+      - 6380:6380

@@ -44,7 +44,7 @@ async function main() {
           // User-readable display name for the host. Required.
           hostId: 'Queue Server 1',
 
-          // Queue type (Bull or Bee - default Bull).
+          // Queue type (bee or bullmq).
           type: 'bee',
 
           redis: {

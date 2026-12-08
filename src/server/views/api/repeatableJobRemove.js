@@ -8,14 +8,13 @@ async function handler(req, res) {
   const job = await queue.getJob(id);
   if (!job) return res.status(404).send({error: 'job not found'});
 
+  // Jobs created by a job scheduler carry the scheduler id as `repeatJobKey`.
+  if (!job.repeatJobKey) {
+    return res.status(400).send({error: 'job was not created by a scheduler'});
+  }
+
   try {
-    if (job.opts.repeat.key || job.repeatJobKey) {
-      await queue.removeRepeatableByKey(
-        job.opts.repeat.key || job.repeatJobKey
-      );
-    } else {
-      await queue.removeRepeatable(job.name, job.opts.repeat, job.opts.jobId);
-    }
+    await queue.removeJobScheduler(job.repeatJobKey);
     return res.sendStatus(200);
   } catch (e) {
     const body = {

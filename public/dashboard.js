@@ -14,7 +14,7 @@ $(document).ready(() => {
       flowHost
     )}/${encodeURIComponent(job.queueName)}/${
       job.id
-    }"><span class="label label-default">${job.id}</span></a>`;
+    }"><span class="badge bg-secondary">${job.id}</span></a>`;
 
     if (children && children.length > 0) {
       return {
@@ -272,7 +272,7 @@ $(document).ready(() => {
     const addJobText = $('.js-toggle-add-job-editor').text();
     const shouldNotHide = addJobText === 'Add Job';
     const newAddJobText = shouldNotHide ? 'Cancel' : 'Add Job';
-    $('.jsoneditorx').toggleClass('hide', !shouldNotHide);
+    $('.jsoneditorx').toggleClass('d-none', !shouldNotHide);
     $('.js-toggle-add-job-editor').text(newAddJobText);
 
     const job = localStorage.getItem('arena:savedJob');
@@ -290,7 +290,7 @@ $(document).ready(() => {
     const updateMetaText = $('.js-toggle-update-queue-meta').text();
     const shouldNotHide = updateMetaText === 'Update';
     const newUpdateMetaText = shouldNotHide ? 'Cancel' : 'Update';
-    $('.meta-config-editor').toggleClass('hide', !shouldNotHide);
+    $('.meta-config-editor').toggleClass('d-none', !shouldNotHide);
     $('.js-toggle-update-queue-meta').text(newUpdateMetaText);
   });
 
@@ -332,7 +332,7 @@ $(document).ready(() => {
     const addFlowText = $('.js-toggle-add-flow-editor').text();
     const shouldNotHide = addFlowText === 'Add Flow';
     const newAddFlowText = shouldNotHide ? 'Cancel Add' : 'Add Flow';
-    $('.jsoneditorx').toggleClass('hide', !shouldNotHide);
+    $('.jsoneditorx').toggleClass('d-none', !shouldNotHide);
     $('.js-toggle-add-flow-editor').text(newAddFlowText);
 
     const flow = localStorage.getItem('arena:savedFlow');
@@ -348,7 +348,7 @@ $(document).ready(() => {
     const searchFlowText = $('.js-toggle-search-flow').text();
     const shouldNotHide = searchFlowText === 'Search Flow';
     const newSearchFlowText = shouldNotHide ? 'Cancel Search' : 'Search Flow';
-    $('.searchflowx').toggleClass('hide', !shouldNotHide);
+    $('.searchflowx').toggleClass('d-none', !shouldNotHide);
     $('.js-toggle-search-flow').text(newSearchFlowText);
   });
 
@@ -427,7 +427,7 @@ $(document).ready(() => {
         alert('Flow successfully added!');
         localStorage.removeItem('arena:savedFlow');
         $('#tree').treeview({data: [flowTree], enableLinks: true});
-        $('.js-tree').toggleClass('hide', false);
+        $('.js-tree').toggleClass('d-none', false);
       })
       .fail((jqXHR) => {
         window.alert('Failed to save flow, check console for error.');
@@ -457,7 +457,7 @@ $(document).ready(() => {
         const flowTree = formatToTreeView(res, flowHost);
         alert('Flow info successfully fetched!');
         $('#tree').treeview({data: [flowTree], enableLinks: true});
-        $('.js-tree').toggleClass('hide', false);
+        $('.js-tree').toggleClass('d-none', false);
       })
       .fail((jqXHR) => {
         window.alert('Failed to get flow info, check console for error.');

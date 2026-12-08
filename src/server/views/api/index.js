@@ -8,6 +8,7 @@ const jobRetry = require('./jobRetry');
 const jobRemove = require('./jobRemove');
 const jobDataUpdate = require('./jobDataUpdate');
 const repeatableJobRemove = require('./repeatableJobRemove');
+const jobSchedulerRemove = require('./jobSchedulerRemove');
 const bulkJobsClean = require('./bulkJobsClean');
 const bulkJobsPromote = require('./bulkJobsPromote');
 const bulkJobsRemove = require('./bulkJobsRemove');
@@ -27,6 +28,10 @@ router.patch('/queue/:queueHost/:queueName/delayed/job/:id', jobPromote);
 router.delete(
   '/queue/:queueHost/:queueName/repeatable/job/:id',
   repeatableJobRemove
+);
+router.delete(
+  '/queue/:queueHost/:queueName/job-scheduler/:id',
+  jobSchedulerRemove
 );
 router.put('/queue/:queueHost/:queueName/job/:id/data', jobDataUpdate);
 router.patch('/queue/:queueHost/:queueName/job/:id', jobRetry);

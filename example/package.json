@@ -9,8 +9,8 @@
     "start:fastify": "node fastify.js",
     "start:express": "node express.js",
     "start:bee": "node bee.js",
-    "start:bull": "node bull.js",
     "start:bullmq": "node bullmq.js",
+    "start:bullmq_read_replica": "node bullmq_read_replica.js",
     "start:bullmq_with_flows": "node bullmq_with_flows.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -19,8 +19,7 @@
   "dependencies": {
     "@fastify/express": "^2.3.0",
     "bee-queue": "^1.4.0",
-    "bull": "^4.12.4",
-    "bullmq": "^5.64.1",
+    "bullmq": "^6.0.0",
     "express": "^4.17.1",
     "fastify": "^4.13.0"
   }

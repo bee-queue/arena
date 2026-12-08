@@ -5,10 +5,9 @@
   "author": "Mixmax <hello@mixmax.com>",
   "license": "MIT",
   "dependencies": {
-    "body-parser": "^1.20.0",
-    "express": "^4.19.2",
-    "express-handlebars": "^5.1.0",
-    "handlebars": "^4.7.7",
+    "express": "^5.2.1",
+    "express-handlebars": "^9.0.1",
+    "handlebars": "^4.7.9",
     "lodash": "^4.17.15",
     "moment": "^2.29.1",
     "tablesort": "^5.0.1"
@@ -23,7 +22,6 @@
     "@semantic-release/github": "^7.0.7",
     "@semantic-release/npm": "^7.0.5",
     "@semantic-release/release-notes-generator": "^9.0.1",
-    "bull": "^3.16.0",
     "commitizen": "^4.2.5",
     "conventional-changelog-conventionalcommits": "^4.3.0",
     "eslint": "^7.23.0",
@@ -53,7 +51,7 @@
     }
   },
   "engines": {
-    "node": ">=7.6.0"
+    "node": ">=22.22.2"
   },
   "files": [
     "index.js",
@@ -62,7 +60,6 @@
   ],
   "keywords": [
     "bull-arena",
-    "bull",
     "bee",
     "bullmq"
   ],

@@ -1,5 +1,4 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 const handlebars = require('handlebars');
 const exphbs = require('express-handlebars');
 
@@ -34,7 +33,7 @@ module.exports = function (config) {
 
   app.engine('hbs', hbs.engine);
 
-  app.use(bodyParser.json());
+  app.use(express.json());
 
   return {
     app,

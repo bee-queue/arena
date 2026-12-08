@@ -1,4 +1,8 @@
+const _ = require('lodash');
 const router = require('express').Router();
+
+const {BEE_STATES, BULLMQ_STATES} = require('../helpers/queueHelpers');
+const ALL_JOB_STATES = _.uniq([...BEE_STATES, ...BULLMQ_STATES]);
 
 const queueList = require('./queueList');
 const queueDetails = require('./queueDetails');
@@ -11,10 +15,18 @@ router.get('/', queueList);
 router.get('/flows', flowList);
 router.get('/flows/:flowHost/:connectionName', flowDetails);
 router.get('/:queueHost/:queueName', queueDetails);
-router.get(
-  '/:queueHost/:queueName/:state(waiting|prioritized|active|completed|succeeded|failed|delayed|paused|waiting-children).:ext?',
-  queueJobsByState
-);
+for (const state of ALL_JOB_STATES) {
+  const assignState = (req, _res, next) => {
+    req.params.state = state;
+    next();
+  };
+  router.get(`/:queueHost/:queueName/${state}`, assignState, queueJobsByState);
+  router.get(
+    `/:queueHost/:queueName/${state}{.:ext}`,
+    assignState,
+    queueJobsByState
+  );
+}
 router.get('/:queueHost/:queueName/:id', jobDetails);
 
 module.exports = router;

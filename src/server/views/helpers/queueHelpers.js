@@ -33,8 +33,15 @@ function formatBytes(num) {
 
 const Helpers = {
   getStats: async function (queue) {
-    const client = await queue.client;
-    const doc = await client.info();
+    // BullMQ v6 removed `Queue#client`; the raw Redis client now lives on the
+    // Redis backend (`getBackend().client`). Bee still exposes `queue.client`.
+    // Other backends (e.g. PostgreSQL) have no Redis client, so stats are empty.
+    const client =
+      typeof queue.getBackend === 'function'
+        ? await queue.getBackend().client
+        : await queue.client;
+    const doc =
+      client && typeof client.info === 'function' ? await client.info() : null;
 
     const stats = {};
     if (doc) {
@@ -83,18 +90,6 @@ const Helpers = {
   BEE_STATES: ['waiting', 'active', 'succeeded', 'failed', 'delayed'],
 
   /**
-   * Valid states for a job in bull queue
-   */
-  BULL_STATES: [
-    'waiting',
-    'active',
-    'completed',
-    'failed',
-    'delayed',
-    'paused',
-  ],
-
-  /**
    * Valid states for a job in bullmq queue
    */
   BULLMQ_STATES: [
@@ -104,7 +99,6 @@ const Helpers = {
     'completed',
     'failed',
     'delayed',
-    'paused',
     'waiting-children',
   ],
 };
