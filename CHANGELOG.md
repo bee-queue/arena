@@ -1,3 +1,9 @@
+### [4.10.0](https://github.com/bee-queue/arena/compare/v4.9.2...v4.10.0) (2026-07-30)
+
+### Features
+
+- **queue-list:** use accordions by hostId ([#691](https://github.com/bee-queue/arena/issues/691)) ([96d6749](https://github.com/bee-queue/arena/commit/96d6749143973e591f3c42adc3a8e04b61e081aa))
+
 ### [4.9.2](https://github.com/bee-queue/arena/compare/v4.9.1...v4.9.2) (2025-11-18)
 
 ### Bug Fixes

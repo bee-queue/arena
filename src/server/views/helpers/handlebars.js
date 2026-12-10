@@ -19,7 +19,7 @@ const replacer = (key, value) => {
 const idMapping = new WeakMap();
 
 const getTimestamp = (job) => {
-  // Bull
+  // BullMQ
   if (job.timestamp) {
     return job.timestamp;
   }
@@ -74,7 +74,7 @@ const helpers = {
   },
 
   getDelayedExecutionAt(job) {
-    // Bull
+    // BullMQ
     if (job.delay) {
       if (job.processedOn) {
         return job.processedOn + job.delay;

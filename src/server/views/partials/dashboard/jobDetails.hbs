@@ -30,7 +30,7 @@
 {{#if showDeleteRepeatableButton}}
 <button class="btn btn-danger js-remove-repeatable-job" data-queue-host="{{ queueHost }}" data-queue-name="{{ queueName }}"
   data-job-id="{{ this.id }}" data-job-state="{{ jobState }}">
-  Remove Repeatable
+  Remove scheduler
 </button>
 {{/if}}
 
@@ -104,29 +104,12 @@
   </div>
 </div>
 
-{{#if this.queue.IS_BULL}}
-<h5>Progress</h5>
-{{#if (isNumber this._progress)}}
-<div class="progress">
-  <div class="progress-bar
-                {{#eq jobState 'failed'}}
-                progress-bar-danger
-                {{/eq}}" role="progressbar" aria-valuenow="{{ this._progress }}" aria-valuemin="0" aria-valuemax="100"
-    style="width: {{ this._progress }}%; min-width: 2em;">
-    {{ this._progress }}%
-  </div>
-</div>
-{{else}}
-<pre>{{json this._progress true}}</pre>
-{{/if}}
-{{else if this.queue.IS_BULLMQ}}
+{{#if this.queue.IS_BULLMQ}}
 <h5>Progress</h5>
 {{#if (isNumber this.progress)}}
 <div class="progress">
-  <div class="progress-bar
-                {{#eq jobState 'failed'}}
-                progress-bar-danger
-                {{/eq}}" role="progressbar" aria-valuenow="{{ this.progress }}" aria-valuemin="0" aria-valuemax="100"
+  <div class="progress-bar{{#eq jobState 'failed'}} bg-danger{{/eq}}" role="progressbar"
+    aria-valuenow="{{ this.progress }}" aria-valuemin="0" aria-valuemax="100"
     style="width: {{ this.progress }}%; min-width: 2em;">
     {{ this.progress }}%
   </div>
@@ -158,14 +141,16 @@
 
 {{#unless queue.IS_BEE}}
 {{#if view }}
-<div class="panel with-nav-tabs panel-primary">
-  <ul class="nav nav-tabs nav-justified">
-    <li class="active"><a href="#tab1primary" data-toggle="tab">View</a></li>
-    <li><a class="text-white" href="#tab2primary" data-toggle="tab">Edit</a></li>
-  </ul>
-  <div class="panel-body">
+<div class="card border-primary">
+  <div class="card-header bg-primary">
+    <ul class="nav nav-tabs card-header-tabs">
+      <li class="nav-item"><a class="nav-link active" href="#tab1primary" data-bs-toggle="tab">View</a></li>
+      <li class="nav-item"><a class="nav-link" href="#tab2primary" data-bs-toggle="tab">Edit</a></li>
+    </ul>
+  </div>
+  <div class="card-body">
     <div class="tab-content">
-      <div class="tab-pane fade in active" id="tab1primary">
+      <div class="tab-pane fade show active" id="tab1primary">
 {{/if}}
 {{/unless}}
       <pre><code class="json">{{json this.data true}}</code></pre>
@@ -175,7 +160,7 @@
       <div class="tab-pane fade" id="tab2primary">
         <div class="jsoneditorx" id="jsoneditor" style="height:300px;"></div>
         <br />
-        <div class="form-inline pull-right">
+        <div class="d-flex justify-content-end">
           <div class="js-update-job-data btn btn-primary btn-sm" data-queue-host="{{ queueHost }}" data-queue-name="{{ queueName }}"
             data-job-id="{{ this.id }}">Update</div>
         </div>
@@ -192,7 +177,7 @@
   <div class="col-sm-12">
     <h5>Parent</h5>
     <a href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI this.parent.queueName }}/{{ this.parent.id }}">
-      <span class="label label-default">{{ this.parent.id }}</span>
+      <span class="badge bg-secondary">{{ this.parent.id }}</span>
     </a>
   </div>
 </div>
@@ -205,7 +190,8 @@
 
     <nav aria-label="Unprocessed navigation">
       <ul class="pagination">
-        <li><a
+        <li class="page-item">
+          <a class="page-link"
             href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ encodeURI this.id }}?unprocessedCursor={{ this.unprocessedCursor }}&amp;unprocessedCount={{ this.unprocessedCount }}"
             aria-label="Previous">
             <span aria-hidden="true">&raquo;</span>
@@ -216,7 +202,7 @@
 
     {{#each this.unprocessedChildren}}
     <a href="{{ ../basePath }}/{{ encodeURI ../queueHost }}/{{ encodeURI this.queueName }}/{{ encodeURI this.id }}">
-      <span class="label label-danger">{{ this.id }}</span>
+      <span class="badge bg-danger">{{ this.id }}</span>
     </a>
     {{/each}}
   </div>
@@ -230,7 +216,8 @@
 
     <nav aria-label="Processed navigation">
       <ul class="pagination">
-        <li><a
+        <li class="page-item">
+          <a class="page-link"
             href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ encodeURI this.id }}?processedCursor={{ this.processedCursor }}&amp;processedCount={{ this.processedCount }}"
             aria-label="Previous">
             <span aria-hidden="true">&raquo;</span>
@@ -241,7 +228,7 @@
 
     {{#each this.processedChildren}}
     <a href="{{ ../basePath }}/{{ encodeURI ../queueHost }}/{{ encodeURI this.queueName }}/{{ encodeURI this.id }}">
-      <span class="label label-success">{{ this.id }}</span>
+      <span class="badge bg-success">{{ this.id }}</span>
     </a>
     {{/each}}
   </div>
@@ -255,7 +242,8 @@
 
     <nav aria-label="Ignored navigation">
       <ul class="pagination">
-        <li><a
+        <li class="page-item">
+          <a class="page-link"
             href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ encodeURI this.id }}?ignoredCursor={{ this.ignoredCursor }}&amp;ignoredCount={{ this.ignoredCount }}"
             aria-label="Previous">
             <span aria-hidden="true">&raquo;</span>
@@ -266,7 +254,7 @@
 
     {{#each this.ignoredChildren}}
     <a href="{{ ../basePath }}/{{ encodeURI ../queueHost }}/{{ encodeURI this.queueName }}/{{ encodeURI this.id }}">
-      <span class="label label-warning">{{ this.id }}</span>
+      <span class="badge bg-warning">{{ this.id }}</span>
     </a>
     {{/each}}
   </div>

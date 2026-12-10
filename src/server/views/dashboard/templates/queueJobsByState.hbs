@@ -7,10 +7,11 @@
     {{#unless disablePagination}}
     <nav aria-label="Job navigation">
       <ul class="pagination">
-        <li {{#eq currentPage 1}} class="disabled">
-          <span>&laquo;</span>
+        <li class="page-item{{#eq currentPage 1}} disabled{{/eq}}">
+          {{#eq currentPage 1}}
+          <span class="page-link">&laquo;</span>
           {{else}}
-          <a
+          <a class="page-link"
             href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ subtract currentPage 1 }}&amp;pageSize={{ pageSize }}&amp;order={{ order }}"
             aria-label="Previous">
             <span aria-hidden="true">&laquo;</span>
@@ -18,18 +19,18 @@
           {{/eq}}
         </li>
         {{#each pages}}
-        <li {{#eq this ../currentPage}} class="active" {{/eq}}>
-
-          <a
+        <li class="page-item{{#eq this ../currentPage}} active{{/eq}}">
+          <a class="page-link"
             href="{{ ../basePath }}/{{ encodeURI ../queueHost }}/{{ encodeURI ../queueName }}/{{ ../state }}?page={{ this }}&amp;pageSize={{ ../pageSize }}&amp;order={{ ../order }}">{{ this }}</a>
         </li>
         {{/each}}
-        <li {{#eq currentPage lastPage}} class="disabled">
-          <span>&raquo;</span>
+        <li class="page-item{{#eq currentPage lastPage}} disabled{{/eq}}">
+          {{#eq currentPage lastPage}}
+          <span class="page-link">&raquo;</span>
           {{else}}
-          ><a
+          <a class="page-link"
             href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ add currentPage 1 }}&amp;pageSize={{ pageSize }}&amp;order={{ order }}"
-            aria-label="Previous">
+            aria-label="Next">
             <span aria-hidden="true">&raquo;</span>
           </a>
           {{/eq}}
@@ -41,7 +42,7 @@
       jobs</b>. To change count, use "Size" dropdown.
     {{/unless}}
   </div>
-  <div class="col-sm-6 text-right">
+  <div class="col-sm-6 text-end">
     <a href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}.json" type="button"
       class="btn btn-primary">
       Dump jobs to JSON (limited to 1000)
@@ -50,12 +51,10 @@
       data-queue-state="{{ state }}" class="js-bulk-action btn btn-danger">
       Remove Jobs
     </button>
-    {{#unless disableClean}}
     <button type="button" data-action="clean" data-queue-name="{{ queueName }}" data-queue-host="{{ queueHost }}"
       data-queue-state="{{ state }}" class="js-bulk-action btn btn-danger">
       Clean 1000 Jobs
     </button>
-    {{/unless}}
     {{#unless disableRetry}}
     <button type="button" data-action="retry" data-queue-name="{{ queueName }}" data-queue-host="{{ queueHost }}"
       data-queue-state="{{ state }}" class="js-bulk-action btn btn-success">
@@ -70,59 +69,55 @@
     {{/unless}}
 
     <div class="btn-group">
-      <div class="btn-group">
-        <div class="dropdown">
-          {{#if disablePagination}}
-          <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
-            aria-expanded="false">
-            Size <span class="caret"></span>
-          </button>
-          {{else}}
-          <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
-            aria-expanded="false">
-            Page Size <span class="caret"></span>
-          </button>
-          {{/if}}
-          <ul class="dropdown-menu">
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}<&amp;order={{ order }}<&amp;pageSize={{ pageSize }}">{{ pageSize }}
-                jobs</a></li>
-            <li role="separator" class="divider"></li>
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 5 }}<&amp;order={{ order }}&amp;pageSize=5">5
-                jobs</a></li>
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 20 }}<&amp;order={{ order }}&amp;pageSize=20">20
-                jobs</a></li>
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 100 }}<&amp;order={{ order }}&amp;pageSize=100">100
-                jobs</a></li>
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 1000 }}<&amp;order={{ order }}&amp;pageSize=1000">1000
-                jobs</a></li>
-          </ul>
-        </div>
+      <div class="dropdown">
+        {{#if disablePagination}}
+        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Size
+        </button>
+        {{else}}
+        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Page Size
+        </button>
+        {{/if}}
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;order={{ order }}&amp;pageSize={{ pageSize }}">{{ pageSize }}
+              jobs</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 5 }}&amp;order={{ order }}&amp;pageSize=5">5
+              jobs</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 20 }}&amp;order={{ order }}&amp;pageSize=20">20
+              jobs</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 100 }}&amp;order={{ order }}&amp;pageSize=100">100
+              jobs</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 500 }}&amp;order={{ order }}&amp;pageSize=500">500
+              jobs</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ adjustedPage currentPage pageSize 1000 }}&amp;order={{ order }}&amp;pageSize=1000">1000
+              jobs</a></li>
+        </ul>
       </div>
       {{#unless disableOrdering}}
-      <div class="btn-group">
-        <div class="dropdown">
-          <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
-            aria-expanded="false">
-            Order <span class="caret"></span>
-          </button>
-          <ul class="dropdown-menu">
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;pageSize={{ pageSize }}&amp;order={{ order }}">{{ order }}
-              </a></li>
-            <li role="separator" class="divider"></li>
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;pageSize={{ pageSize }}&amp;order=asc">acs
-              </a></li>
-            <li><a
-                href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;pageSize={{ pageSize }}&amp;order=desc">desc
-              </a></li>
-          </ul>
-        </div>
+      <div class="dropdown">
+        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Order
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;pageSize={{ pageSize }}&amp;order={{ order }}">{{ order }}
+            </a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;pageSize={{ pageSize }}&amp;order=asc">asc
+            </a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ state }}?page={{ currentPage }}&amp;pageSize={{ pageSize }}&amp;order=desc">desc
+            </a></li>
+        </ul>
       </div>
       {{/unless}}
     </div>
@@ -147,9 +142,9 @@
             {{/if}}
           </div>
 
-          <a role="button" data-toggle="collapse" href="#collapse{{hashIdAttr this}}">
+          <a role="button" data-bs-toggle="collapse" href="#collapse{{hashIdAttr this}}">
             <h4 class="header-collapse">
-              <span class="label label-default">{{#if this.id}}{{ this.id }}{{else}}<em>missing id</em>{{/if}}</span>
+              <span class="badge bg-secondary">{{#if this.id}}{{ this.id }}{{else}}<em>missing id</em>{{/if}}</span>
               {{#if this.data.arenaName}}
               <span style="margin-left: 8px">{{ this.data.arenaName }}</span>
               {{else if this.name}}
@@ -180,11 +175,11 @@
 </p>
 
 {{#contentFor 'sidebar'}}
-<li><a href="{{ basePath }}/">Queues Overview</a></li>
-<li><a href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}">Queue
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/">Queues Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}">Queue
     <code>{{ queueHost }}/{{ queueName }}</code></a></li>
-<li class="active"><a href="#">{{capitalize state}} Jobs</a></li>
+<li class="nav-item"><a class="nav-link active" href="#">{{capitalize state}} Jobs</a></li>
 {{#if hasFlows}}
-<li><a href="{{ basePath }}/flows/">Flows Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/flows/">Flows Overview</a></li>
 {{/if}}
 {{/contentFor}}

@@ -84,7 +84,16 @@ async function main() {
       },
     }
   );
-  await queue.add('cron', {}, {repeat: {pattern: '* 1 * 1 *'}});
+  await queue.upsertJobScheduler(
+    'cron',
+    {pattern: '* 1 * 1 *'},
+    {name: 'cron', data: {}}
+  );
+  await queue.upsertJobScheduler(
+    'every-minute',
+    {every: 60 * 1000},
+    {name: 'heartbeat', data: {}}
+  );
   delayedJob.log('Log message');
 
   Arena(

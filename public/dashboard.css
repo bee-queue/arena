@@ -1,10 +1,24 @@
 /*
+ * Arena dashboard layout (Bootstrap 3 dashboard theme on Bootstrap 5)
+ */
+
+:root {
+  --arena-navbar-height: 50px;
+  --arena-primary: #428bca;
+  --arena-primary-dark: #3071a9;
+  --arena-navbar-bg: #222;
+  --arena-panel-border: #ddd;
+  --arena-panel-heading-bg: #f5f5f5;
+}
+
+/*
  * Base structure
  */
 
-/* Move down content because we have a fixed navbar that is 50px tall */
+/* Move down content because we have a fixed navbar */
 body {
-  padding-top: 50px;
+  padding-top: var(--arena-navbar-height);
+  font-size: 14px;
 }
 
 /*
@@ -17,52 +31,84 @@ body {
 }
 
 /*
- * Top navigation
- * Hide default border to remove 1px line.
+ * Top navigation — match Bootstrap 3 navbar-inverse
  */
-.navbar-fixed-top {
+.navbar.fixed-top {
+  min-height: var(--arena-navbar-height);
+  background-color: var(--arena-navbar-bg) !important;
   border: 0;
+  border-bottom: 1px solid #080808;
+}
+
+.navbar-brand {
+  color: #9d9d9d !important;
+}
+
+.navbar-brand:hover,
+.navbar-brand:focus {
+  color: #fff !important;
+}
+
+.navbar-toggler {
+  border-color: #333;
+}
+
+.navbar-toggler-icon {
+  filter: invert(1);
 }
 
 /*
  * Sidebar
  */
 
-/* Hide for mobile, show later */
 .sidebar {
   display: none;
 }
+
 @media (min-width: 768px) {
   .sidebar {
     position: fixed;
-    top: 51px;
+    top: calc(var(--arena-navbar-height) + 1px);
     bottom: 0;
     left: 0;
     z-index: 1000;
     display: block;
     padding: 20px;
     overflow-x: hidden;
-    overflow-y: auto; /* Scrollable contents if viewport is shorter than content. */
-    background-color: #f5f5f5;
+    overflow-y: auto;
+    background-color: var(--arena-panel-heading-bg);
     border-right: 1px solid #eee;
+  }
+
+  .sidebar.collapse:not(.show) {
+    display: block;
   }
 }
 
-/* Sidebar navigation */
 .nav-sidebar {
-  margin-right: -21px; /* 20px padding + 1px border */
+  margin-right: -21px;
   margin-bottom: 20px;
   margin-left: -20px;
 }
-.nav-sidebar > li > a {
+
+.nav-sidebar .nav-link {
   padding-right: 20px;
   padding-left: 20px;
+  border-radius: 0;
+  color: #337ab7;
 }
-.nav-sidebar > .active > a,
-.nav-sidebar > .active > a:hover,
-.nav-sidebar > .active > a:focus {
+
+.nav-sidebar .nav-link:hover,
+.nav-sidebar .nav-link:focus {
+  color: #23527c;
+  background-color: transparent;
+}
+
+.nav-sidebar .nav-link.active,
+.nav-sidebar .nav-link.active:hover,
+.nav-sidebar .nav-link.active:focus {
   color: #fff;
-  background-color: #428bca;
+  background-color: var(--arena-primary);
 }
 
 /*
@@ -71,35 +117,185 @@ body {
 
 .main {
   padding: 20px;
-  margin-top: 50px;
+  margin-top: var(--arena-navbar-height);
 }
+
 @media (min-width: 768px) {
   .main {
     padding-right: 40px;
     padding-left: 40px;
   }
 }
+
 .main .page-header {
   margin-top: 0;
 }
 
 /*
- * Placeholder dashboard ideas
+ * Panels (cards) — match Bootstrap 3 panel-default / panel-primary
  */
+.card {
+  border-color: var(--arena-panel-border);
+  border-radius: 4px;
+  box-shadow: none;
+}
 
-.placeholders {
-  margin-bottom: 30px;
-  text-align: center;
+.card-header {
+  background-color: var(--arena-panel-heading-bg);
+  border-bottom: 1px solid var(--arena-panel-border);
+  padding: 10px 15px;
 }
-.placeholders h4 {
-  margin-bottom: 0;
+
+.card-header.bg-primary {
+  background-color: var(--arena-primary) !important;
+  border-color: var(--arena-primary-dark);
+  color: #fff;
 }
-.placeholder {
-  margin-bottom: 20px;
+
+.card-title {
+  font-size: 16px;
+  font-weight: 500;
 }
-.placeholder img {
-  display: inline-block;
-  border-radius: 50%;
+
+.card-body {
+  padding: 15px;
+}
+
+.card.border-primary {
+  border-color: var(--arena-primary);
+}
+
+.card-header .nav-tabs .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  border-radius: 4px 4px 0 0;
+}
+
+.card-header .nav-tabs .nav-link:hover,
+.card-header .nav-tabs .nav-link:focus {
+  color: #fff;
+  border-color: transparent;
+}
+
+.card-header .nav-tabs .nav-link.active {
+  color: var(--arena-primary);
+  background-color: #fff;
+  border-color: #ddd #ddd #fff;
+}
+
+/*
+ * Queue overview accordion — match Bootstrap 3 panel-group
+ */
+.accordion {
+  --bs-accordion-border-color: var(--arena-panel-border);
+  --bs-accordion-border-radius: 4px;
+  --bs-accordion-inner-border-radius: 0;
+}
+
+.accordion-item {
+  border-color: var(--arena-panel-border);
+  margin-bottom: -1px;
+}
+
+.accordion-button {
+  padding: 10px 15px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  background-color: var(--arena-panel-heading-bg);
+  box-shadow: none;
+}
+
+.accordion-button:not(.collapsed) {
+  color: #333;
+  background-color: var(--arena-panel-heading-bg);
+  box-shadow: none;
+}
+
+.accordion-button:focus {
+  box-shadow: none;
+  border-color: var(--arena-panel-border);
+}
+
+.accordion-button::after {
+  display: none;
+}
+
+/*
+ * Buttons — match Bootstrap 3 btn-default
+ */
+.btn-secondary {
+  --bs-btn-color: #333;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #ccc;
+  --bs-btn-hover-color: #333;
+  --bs-btn-hover-bg: #e6e6e6;
+  --bs-btn-hover-border-color: #adadad;
+  --bs-btn-active-color: #333;
+  --bs-btn-active-bg: #d4d4d4;
+  --bs-btn-active-border-color: #8c8c8c;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--arena-primary);
+  --bs-btn-border-color: var(--arena-primary-dark);
+  --bs-btn-hover-bg: var(--arena-primary-dark);
+  --bs-btn-hover-border-color: #285e8e;
+  --bs-btn-active-bg: #3071a9;
+  --bs-btn-active-border-color: #285e8e;
+}
+
+.btn-success {
+  --bs-btn-bg: #5cb85c;
+  --bs-btn-border-color: #4cae4c;
+}
+
+.btn-danger {
+  --bs-btn-bg: #d9534f;
+  --bs-btn-border-color: #d43f3a;
+}
+
+.btn-info {
+  --bs-btn-bg: #5bc0de;
+  --bs-btn-border-color: #46b8da;
+}
+
+/*
+ * Badges — match Bootstrap 3 labels
+ */
+.badge.bg-secondary {
+  background-color: #777 !important;
+  font-weight: 500;
+}
+
+.badge.bg-danger {
+  background-color: #d9534f !important;
+}
+
+.badge.bg-success {
+  background-color: #5cb85c !important;
+}
+
+.badge.bg-warning {
+  background-color: #f0ad4e !important;
+}
+
+.list-group-item > .badge {
+  float: right;
+}
+
+.list-group-item > .badge + .badge {
+  margin-right: 5px;
+}
+
+/*
+ * Tables and lists
+ */
+.table > :not(caption) > * > * {
+  padding: 8px;
+}
+
+.list-group-item {
+  padding: 10px 15px;
 }
 
 /*
@@ -111,6 +307,15 @@ body {
 
 .pagination {
   margin: 0;
+}
+
+.pagination .page-link {
+  color: var(--arena-primary);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: var(--arena-primary);
+  border-color: var(--arena-primary);
 }
 
 /*

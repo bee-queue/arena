@@ -1,20 +1,19 @@
 <h2>Queues</h2>
 <h3>Overview</h3>
 
-<div class="panel-group" id="queueList" role="tablist" aria-multiselectable="true">
+<div class="accordion" id="queueList">
   {{#each hosts}}
-  <div class="panel panel-default">
-    <div class="panel-heading" role="tab" id="host-heading-{{ @index }}">
-      <h4 class="panel-title">
-        <a role="button" data-toggle="collapse" href="#host-collapse-{{ @index }}" aria-expanded="true"
-          aria-controls="host-collapse-{{ @index }}">
-          {{ this.hostId }} <span class="badge">{{ this.queues.length }}</span>
-        </a>
-      </h4>
-    </div>
-    <div id="host-collapse-{{ @index }}" class="panel-collapse collapse{{#if this.active}} in{{/if}}" role="tabpanel"
+  <div class="accordion-item">
+    <h2 class="accordion-header" id="host-heading-{{ @index }}">
+      <button class="accordion-button{{#unless this.active}} collapsed{{/unless}}" type="button"
+        data-bs-toggle="collapse" data-bs-target="#host-collapse-{{ @index }}"
+        aria-expanded="{{#if this.active}}true{{else}}false{{/if}}" aria-controls="host-collapse-{{ @index }}">
+        {{ this.hostId }} <span class="badge rounded-pill bg-secondary">{{ this.queues.length }}</span>
+      </button>
+    </h2>
+    <div id="host-collapse-{{ @index }}" class="accordion-collapse collapse{{#if this.active}} show{{/if}}"
       aria-labelledby="host-heading-{{ @index }}">
-      <ul class="list-group">
+      <ul class="list-group list-group-flush">
         {{#each this.queues}}
         <li class="list-group-item">
           <a href="{{ ../../basePath }}/{{ encodeURI this.hostId }}/{{ encodeURI this.name }}">{{ this.name }}</a>
@@ -27,8 +26,8 @@
 </div>
 
 {{#contentFor 'sidebar'}}
-<li class="active"><a href="#">Queues Overview</a></li>
+<li class="nav-item"><a class="nav-link active" href="#">Queues Overview</a></li>
 {{#if hasFlows}}
-<li><a href="{{ basePath }}/flows">Flows Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/flows">Flows Overview</a></li>
 {{/if}}
 {{/contentFor}}

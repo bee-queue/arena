@@ -3,14 +3,14 @@
 {{> dashboard/jobDetails job basePath=basePath queueName=queueName queueHost=queueHost jobState=jobState stacktraces=stacktraces view=true}}
 
 {{#contentFor 'sidebar'}}
-<li><a href="{{ basePath }}/">Queues Overview</a></li>
-<li><a href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}">Queue
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/">Queues Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}">Queue
     <code>{{ queueHost }}/{{ queueName }}</code></a></li>
-<li><a href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ jobState }}">{{capitalize jobState}}
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/{{ jobState }}">{{capitalize jobState}}
     Jobs</a></li>
-<li class="active"><a href="#">Job {{ job.id }}</a></li>
+<li class="nav-item"><a class="nav-link active" href="#">Job {{ job.id }}</a></li>
 {{#if hasFlows}}
-<li><a href="{{ basePath }}/flows/">Flows Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/flows/">Flows Overview</a></li>
 {{/if}}
 {{/contentFor}}
 
