@@ -19,7 +19,7 @@
     "@semantic-release/commit-analyzer": "^9.0.0",
     "@semantic-release/exec": "^6.0.0",
     "@semantic-release/git": "^11.0.0",
-    "@semantic-release/github": "^8.0.0",
+    "@semantic-release/github": "^10.0.0",
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^10.0.0",
     "commitizen": "^4.2.5",
@@ -31,7 +31,7 @@
     "lint-staged": "^10.5.4",
     "prettier": "^2.0.5",
     "pretty-quick": "^3.1.0",
-    "semantic-release": "^20.1.0"
+    "semantic-release": "^25.0.0"
   },
   "scripts": {
     "ci": "npm run lint && if [ -z \"$CI\" ]; then npm run ci:commitlint; fi",
