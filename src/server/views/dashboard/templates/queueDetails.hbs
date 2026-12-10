@@ -21,6 +21,10 @@
   Remove Rate Limit Key
 </button>
 {{/if}}
+<a class="btn btn-xs btn-secondary" style="margin-bottom: 12px;"
+  href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers">
+  Job schedulers
+</a>
 {{/if}}
 
 <div class="row">
@@ -32,6 +36,42 @@
       </div>
       <div class="card-body">
         <div class="jsoneditorx mb-3 d-none overflow-hidden">
+          {{#if queueIsBullMQ}}
+          <div class="btn-group btn-group-sm mb-3" role="group" aria-label="Add mode">
+            <button type="button" class="js-add-mode btn btn-primary" data-mode="job">Job</button>
+            <button type="button" class="js-add-mode btn btn-outline-primary" data-mode="scheduler">Job scheduler</button>
+          </div>
+          <div class="js-scheduler-fields d-none mb-3">
+            <div class="row g-2 mb-2">
+              <div class="col-sm-6">
+                <input type="text" class="js-scheduler-id form-control form-control-sm" placeholder="Scheduler id (required)">
+              </div>
+              <div class="col-sm-3">
+                <select class="js-scheduler-type form-select form-select-sm">
+                  <option value="pattern">Cron pattern</option>
+                  <option value="every">Every (ms)</option>
+                </select>
+              </div>
+              <div class="col-sm-3">
+                <input type="text" class="js-scheduler-schedule form-control form-control-sm" placeholder="*/5 * * * *">
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-sm-3">
+                <input type="text" class="js-scheduler-tz form-control form-control-sm" placeholder="Timezone (optional)">
+              </div>
+              <div class="col-sm-3">
+                <input type="number" min="1" class="js-scheduler-limit form-control form-control-sm" placeholder="Limit (optional)">
+              </div>
+              <div class="col-sm-3">
+                <input type="datetime-local" class="js-scheduler-start form-control form-control-sm" title="Start date (optional)">
+              </div>
+              <div class="col-sm-3">
+                <input type="datetime-local" class="js-scheduler-end form-control form-control-sm" title="End date (optional)">
+              </div>
+            </div>
+          </div>
+          {{/if}}
           {{#unless queueIsBee}}
           <div class="card border-primary">
             <div class="card-header bg-primary">
@@ -181,43 +221,6 @@
       </div>
     </div>
     {{/if}}
-    {{#if jobSchedulers.length}}
-    <div class="card mb-3">
-      <div class="card-header">
-        <h4 class="card-title mb-0">Job Schedulers <span class="badge rounded-pill bg-secondary">{{ jobSchedulersCount }}</span></h4>
-      </div>
-      <div class="card-body">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Schedule</th>
-              <th>Next run</th>
-              <th>Runs</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each jobSchedulers}}
-            <tr>
-              <td>{{ this.name }}</td>
-              <td>{{ this.schedule }}{{#if this.tz}} <small class="text-muted">({{ this.tz }})</small>{{/if}}</td>
-              <td>{{#if (isNumber this.next)}}{{moment this.next "llll"}}{{/if}}</td>
-              <td>{{#if this.iterationCount}}{{ this.iterationCount }}{{else}}0{{/if}}{{#if this.limit}} / {{ this.limit }}{{/if}}</td>
-              <td class="text-end">
-                <button type="button" class="js-remove-job-scheduler btn btn-xs btn-danger"
-                  data-scheduler-id="{{ this.id }}">Remove</button>
-              </td>
-            </tr>
-            {{/each}}
-          </tbody>
-        </table>
-        {{#if jobSchedulersTruncated}}
-        <p class="text-muted mb-0">Showing the first {{ jobSchedulers.length }} of {{ jobSchedulersCount }} schedulers.</p>
-        {{/if}}
-      </div>
-    </div>
-    {{/if}}
   </div>
 </div>
 
@@ -230,23 +233,6 @@
 {{/contentFor}}
 
 {{#contentFor 'script'}}
-document.querySelectorAll('.js-remove-job-scheduler').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var id = btn.getAttribute('data-scheduler-id');
-    if (!window.confirm('Remove job scheduler "' + id + '" from queue "{{ queueHost }}/{{ queueName }}"?')) return;
-    btn.disabled = true;
-    fetch(document.getElementById('basePath').value + '/api/queue/' + encodeURIComponent("{{ queueHost }}") + '/' + encodeURIComponent("{{ queueName }}") + '/job-scheduler/' + encodeURIComponent(id), { method: 'DELETE' })
-      .then(function (res) {
-        if (!res.ok) throw new Error('Request failed with status ' + res.status);
-        window.location.reload();
-      })
-      .catch(function (err) {
-        btn.disabled = false;
-        window.alert('Failed to remove job scheduler, check console for error.');
-        console.error(err);
-      });
-  });
-});
 window.jsonEditor = new JSONEditor(document.getElementById('jsoneditor'), { modes: ['code','tree','text'] });
 if(document.getElementById('jsoneditoropts')) window.jsonEditorOpts = new JSONEditor(document.getElementById('jsoneditoropts'), { modes: ['code','tree','text'] });
 window.arenaInitialPayload = {

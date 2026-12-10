@@ -352,7 +352,73 @@ $(document).ready(() => {
     $('.js-toggle-search-flow').text(newSearchFlowText);
   });
 
+  let addMode = 'job';
+  $('.js-add-mode').on('click', function () {
+    addMode = $(this).data('mode');
+    $('.js-add-mode').each(function () {
+      const active = $(this).data('mode') === addMode;
+      $(this)
+        .toggleClass('btn-primary', active)
+        .toggleClass('btn-outline-primary', !active);
+    });
+    $('.js-scheduler-fields').toggleClass('d-none', addMode !== 'scheduler');
+    $('.js-add-job').text(
+      addMode === 'scheduler' ? 'Create scheduler' : 'Create'
+    );
+  });
+
+  function addJobScheduler() {
+    const id = ($('input.js-scheduler-id').val() || '').trim();
+    const type = $('select.js-scheduler-type').val();
+    const schedule = ($('input.js-scheduler-schedule').val() || '').trim();
+    if (!id) return window.alert('Scheduler id is required.');
+    if (!schedule) return window.alert('A schedule is required.');
+
+    const repeat = {};
+    if (type === 'every') {
+      repeat.every = parseInt(schedule, 10);
+      if (!(repeat.every > 0))
+        return window.alert('"Every" must be a positive number of ms.');
+    } else {
+      repeat.pattern = schedule;
+    }
+    const tz = ($('input.js-scheduler-tz').val() || '').trim();
+    const limit = $('input.js-scheduler-limit').val();
+    const start = $('input.js-scheduler-start').val();
+    const end = $('input.js-scheduler-end').val();
+    if (tz) repeat.tz = tz;
+    if (limit) repeat.limit = parseInt(limit, 10);
+    if (start) repeat.startDate = new Date(start).toISOString();
+    if (end) repeat.endDate = new Date(end).toISOString();
+
+    const {queueHost, queueName} = window.arenaInitialPayload;
+    $.ajax({
+      url: `${basePath}/api/queue/${encodeURIComponent(
+        queueHost
+      )}/${encodeURIComponent(queueName)}/job-scheduler`,
+      type: 'POST',
+      data: JSON.stringify({
+        id,
+        repeat,
+        name: $('input.js-add-job-name').val() || null,
+        data: window.jsonEditor.get(),
+        opts: window.jsonEditorOpts ? window.jsonEditorOpts.get() : {},
+      }),
+      contentType: 'application/json',
+    })
+      .done(() => alert('Job scheduler successfully saved!'))
+      .fail((jqXHR) => {
+        window.alert(
+          'Failed to save job scheduler: ' +
+            ((jqXHR.responseJSON && jqXHR.responseJSON.error) ||
+              'check console for error.')
+        );
+        console.error(jqXHR.responseText);
+      });
+  }
+
   $('.js-add-job').on('click', function () {
+    if (addMode === 'scheduler') return addJobScheduler();
     const name = $('input.js-add-job-name').val() || null;
     const data = window.jsonEditor.get();
     const opts = window.jsonEditorOpts ? window.jsonEditorOpts.get() : {};

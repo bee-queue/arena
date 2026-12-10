@@ -8,6 +8,7 @@ const jobRetry = require('./jobRetry');
 const jobRemove = require('./jobRemove');
 const jobDataUpdate = require('./jobDataUpdate');
 const repeatableJobRemove = require('./repeatableJobRemove');
+const jobSchedulerAdd = require('./jobSchedulerAdd');
 const jobSchedulerRemove = require('./jobSchedulerRemove');
 const bulkJobsClean = require('./bulkJobsClean');
 const bulkJobsPromote = require('./bulkJobsPromote');
@@ -19,6 +20,7 @@ const queueUpdateMeta = require('./queueUpdateMeta');
 const queueRemoveRateLimitKey = require('./queueRemoveRateLimitKey');
 
 router.post('/queue/:queueHost/:queueName/job', jobAdd);
+router.post('/queue/:queueHost/:queueName/job-scheduler', jobSchedulerAdd);
 router.post('/flow/:flowHost/:connectionName/flow', addFlow);
 router.get('/flow/:flowHost/:connectionName/flow', getFlow);
 router.post('/queue/:queueHost/:queueName/job/bulk', bulkJobsRemove);

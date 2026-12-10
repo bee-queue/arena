@@ -1,0 +1,131 @@
+<h2>Queue <code>{{ queueHost }}/{{ queueName }}</code></h2>
+
+<h3>Job schedulers <span class="badge rounded-pill bg-secondary">{{ jobSchedulersCount }}</span></h3>
+
+<div class="row pagination-container">
+  <div class="col-sm-6">
+    <nav aria-label="Job scheduler navigation">
+      <ul class="pagination">
+        <li class="page-item{{#eq currentPage 1}} disabled{{/eq}}">
+          {{#eq currentPage 1}}
+          <span class="page-link">&laquo;</span>
+          {{else}}
+          <a class="page-link"
+            href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page={{ subtract currentPage 1 }}&amp;pageSize={{ pageSize }}&amp;order={{ order }}"
+            aria-label="Previous"><span aria-hidden="true">&laquo;</span></a>
+          {{/eq}}
+        </li>
+        {{#each pages}}
+        <li class="page-item{{#eq this ../currentPage}} active{{/eq}}">
+          <a class="page-link"
+            href="{{ ../basePath }}/{{ encodeURI ../queueHost }}/{{ encodeURI ../queueName }}/job-schedulers?page={{ this }}&amp;pageSize={{ ../pageSize }}&amp;order={{ ../order }}">{{ this }}</a>
+        </li>
+        {{/each}}
+        <li class="page-item{{#eq currentPage lastPage}} disabled{{/eq}}">
+          {{#eq currentPage lastPage}}
+          <span class="page-link">&raquo;</span>
+          {{else}}
+          <a class="page-link"
+            href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page={{ add currentPage 1 }}&amp;pageSize={{ pageSize }}&amp;order={{ order }}"
+            aria-label="Next"><span aria-hidden="true">&raquo;</span></a>
+          {{/eq}}
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="col-sm-6 text-end">
+    <div class="btn-group">
+      <div class="dropdown">
+        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Page Size
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page={{ currentPage }}&amp;order={{ order }}&amp;pageSize={{ pageSize }}">{{ pageSize }} schedulers</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page={{ adjustedPage currentPage pageSize 5 }}&amp;order={{ order }}&amp;pageSize=5">5 schedulers</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page={{ adjustedPage currentPage pageSize 20 }}&amp;order={{ order }}&amp;pageSize=20">20 schedulers</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page={{ adjustedPage currentPage pageSize 100 }}&amp;order={{ order }}&amp;pageSize=100">100 schedulers</a></li>
+        </ul>
+      </div>
+      <div class="dropdown">
+        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Order
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page=1&amp;pageSize={{ pageSize }}&amp;order=asc">asc</a></li>
+          <li><a class="dropdown-item"
+              href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}/job-schedulers?page=1&amp;pageSize={{ pageSize }}&amp;order=desc">desc</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-sm-12">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Schedule</th>
+          <th>Next run</th>
+          <th>Runs</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each jobSchedulers}}
+        <tr>
+          <td><code>{{ this.id }}</code></td>
+          <td>{{ this.name }}</td>
+          <td>{{ this.schedule }}{{#if this.tz}} <small class="text-muted">({{ this.tz }})</small>{{/if}}</td>
+          <td>{{#if (isNumber this.next)}}{{moment this.next "llll"}}{{/if}}</td>
+          <td>{{#if this.iterationCount}}{{ this.iterationCount }}{{else}}0{{/if}}{{#if this.limit}} / {{ this.limit }}{{/if}}</td>
+          <td class="text-end">
+            <button type="button" class="js-remove-job-scheduler btn btn-xs btn-danger"
+              data-scheduler-id="{{ this.id }}">Remove</button>
+          </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6"><em>No job schedulers found.</em></td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{#contentFor 'sidebar'}}
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/">Queues Overview</a></li>
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/{{ encodeURI queueHost }}/{{ encodeURI queueName }}">Queue
+    <code>{{ queueHost }}/{{ queueName }}</code></a></li>
+<li class="nav-item"><a class="nav-link active" href="#">Job schedulers</a></li>
+{{#if hasFlows}}
+<li class="nav-item"><a class="nav-link" href="{{ basePath }}/flows/">Flows Overview</a></li>
+{{/if}}
+{{/contentFor}}
+
+{{#contentFor 'script'}}
+document.querySelectorAll('.js-remove-job-scheduler').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var id = btn.getAttribute('data-scheduler-id');
+    if (!window.confirm('Remove job scheduler "' + id + '" from queue "{{ queueHost }}/{{ queueName }}"?')) return;
+    btn.disabled = true;
+    fetch(document.getElementById('basePath').value + '/api/queue/' + encodeURIComponent("{{ queueHost }}") + '/' + encodeURIComponent("{{ queueName }}") + '/job-scheduler/' + encodeURIComponent(id), { method: 'DELETE' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Request failed with status ' + res.status);
+        window.location.reload();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        window.alert('Failed to remove job scheduler, check console for error.');
+        console.error(err);
+      });
+  });
+});
+{{/contentFor}}
