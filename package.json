@@ -15,13 +15,13 @@
   "devDependencies": {
     "@commitlint/cli": "^11.0.0",
     "@commitlint/config-conventional": "^11.0.0",
-    "@semantic-release/changelog": "^5.0.1",
-    "@semantic-release/commit-analyzer": "^8.0.1",
-    "@semantic-release/exec": "^5.0.0",
-    "@semantic-release/git": "^9.0.0",
-    "@semantic-release/github": "^7.0.7",
-    "@semantic-release/npm": "^7.0.5",
-    "@semantic-release/release-notes-generator": "^9.0.1",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/commit-analyzer": "^9.0.0",
+    "@semantic-release/exec": "^6.0.0",
+    "@semantic-release/git": "^11.0.0",
+    "@semantic-release/github": "^8.0.0",
+    "@semantic-release/npm": "^13.2.0",
+    "@semantic-release/release-notes-generator": "^10.0.0",
     "commitizen": "^4.2.5",
     "conventional-changelog-conventionalcommits": "^4.3.0",
     "eslint": "^7.23.0",
@@ -31,7 +31,7 @@
     "lint-staged": "^10.5.4",
     "prettier": "^2.0.5",
     "pretty-quick": "^3.1.0",
-    "semantic-release": "^17.4.2"
+    "semantic-release": "^20.1.0"
   },
   "scripts": {
     "ci": "npm run lint && if [ -z \"$CI\" ]; then npm run ci:commitlint; fi",
