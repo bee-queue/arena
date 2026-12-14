@@ -34,13 +34,14 @@
     "semantic-release": "^25.0.0"
   },
   "scripts": {
-    "ci": "npm run lint && if [ -z \"$CI\" ]; then npm run ci:commitlint; fi",
+    "ci": "npm run lint && npm test && if [ -z \"$CI\" ]; then npm run ci:commitlint; fi",
     "ci:commitlint": "commitlint --from \"origin/${GITHUB_BASE_REF:-master}\"",
     "cm": "git cz",
     "dc:up": "docker-compose -f docker-compose.yml up -d",
     "dc:down": "docker-compose -f docker-compose.yml down",
     "dry:run": "npm publish --dry-run",
     "lint": "prettier -c .",
+    "test": "node --test test/*.test.js",
     "lint:staged": "lint-staged",
     "prepare": "husky install",
     "pretty:quick": "pretty-quick --ignore-path ./.prettierignore --staged"

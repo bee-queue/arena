@@ -31,6 +31,28 @@ function formatBytes(num) {
   return (neg ? '-' : '') + numStr + ' ' + unit;
 }
 
+/**
+ * Resolves the text of the Redis INFO command for either client flavour.
+ *
+ * ioredis returns a promise, but node_redis v3 (used by bee-queue) only takes
+ * a callback and returns a boolean, so the callback form is used for both.
+ *
+ * @param {Object} client A Redis client.
+ * @returns {Promise<string|null>} The INFO text, or null if unavailable.
+ */
+function getInfo(client) {
+  if (!client || typeof client.info !== 'function')
+    return Promise.resolve(null);
+  return new Promise((resolve, reject) => {
+    const result = client.info((err, reply) =>
+      err ? reject(err) : resolve(reply)
+    );
+    // Clients that report through the returned promise as well (ioredis) also
+    // invoke the callback, so only a rejection needs forwarding here.
+    if (result && typeof result.catch === 'function') result.catch(reject);
+  });
+}
+
 const Helpers = {
   getStats: async function (queue) {
     // BullMQ v6 removed `Queue#client`; the raw Redis client now lives on the
@@ -40,11 +62,10 @@ const Helpers = {
       typeof queue.getBackend === 'function'
         ? await queue.getBackend().client
         : await queue.client;
-    const doc =
-      client && typeof client.info === 'function' ? await client.info() : null;
+    const doc = await getInfo(client);
 
     const stats = {};
-    if (doc) {
+    if (typeof doc === 'string') {
       const totalSystemMemoryPrefix = 'total_system_memory:';
       const usedMemoryPrefix = 'used_memory:';
       const lines = doc.split(/\r?\n/);
